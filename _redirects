@@ -1,4 +1,8 @@
-/privacy   /pages/privacy.html   200
-/terms     /pages/terms.html     200
-/refund    /pages/refund.html    200
-/submit    /pages/submit.html    200
+/sitemap.xml        /api/sitemap                200
+/rss.xml            /api/rss                    200
+/feed               /api/rss                    200
+/ads.txt            /ads.txt.js                 200
+/llms.txt           /llms.txt                   200
+/api/*              /api/:splat                 200
+/subscriptions      /shop                       301
+/submit-content     /contact?topic=creator      301

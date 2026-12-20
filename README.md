@@ -1,45 +1,19 @@
-# MuSoci
+# MuSoci — Foundation Framework Child Site
 
-Official web platform for **MuSoci LLC** — fan-powered streaming and creator-fueled culture across music, films, podcasts, audiobooks, and live interactive broadcasts.
+**"Where Creators and Audiences Connect" · "Inspiring Tomorrow’s Icons"**
 
-Built with zero-dependency native **Web Components (ES2024 modules)** and architected with **ProtectJS v3.1.0** for runtime boundary contracts, Zero-Proxy reactive state, and encapsulated services.
+MuSoci LLC's streaming network and creator platform, migrated onto **Foundation Framework v2.2** (`earlalex/foundation`) using the **Core + Thin Site Overlay (`Option B`)** architecture.
 
-## Architecture Overview
+## Architecture Highlights
+- **Zero Core Forks:** `build.mjs` pulls Foundation Core (`earlalex/foundation`) at build time and overlays MuSoci's `site/`, `assets/`, `wrangler.json`, `_headers`, and `_redirects` into `./dist`.
+- **93.6% Lighter Media & Lazy Video Playback:** All showcase videos are muted, fast-starting web H.264 MP4s (`0.19–1.63 MB`) paired with instant WebP posters (`9–78 KB`) and `IntersectionObserver` lazy playback—eliminating the 19-simultaneous-video startup stall and 829MP GPU overlay bottleneck.
+- **Client-Ready Clean State:** All client-specific fields are centralized in [`site/client-config.js`](./site/client-config.js) with zero committed secrets and `isInstalled: false` ready for Foundation's 5-step Setup Wizard. See [`CLIENT_SETUP_CHECKLIST.md`](./CLIENT_SETUP_CHECKLIST.md).
 
-- **ProtectJS v3.1.0 Core (`src/`)**
-  - `src/protect.esm.js` — Vendored ProtectJS v3.1.0 ESM bundle.
-  - `src/contracts.js` — Runtime schemas (`defineContract`, `createBoundary`, `validateBoundary`, `email()`, `oneOf()`, `minLength()`, `maxLength()`, `optional()`) for route navigation, contact form submissions, membership tier selection, and showcase items, plus `__Protect__` (`mode: 'fast'`) `ContactSubmissionService`.
-  - `src/store.js` — Zero-Proxy typed reactive store (`createReactiveStore`), signals (`createSignal`), and derived computeds (`createComputed`) managing active route, menu drawer state, selected membership tier, and contact status.
-  - `src/utils.js` — XSS-safe `escapeHtml()`, protocol-safe `sanitizeUrl()`, idempotent `defineCustomElement()`, and `prefersReducedMotion()` utilities.
-- **Protected Client Router (`router.js`)**
-  - `Router` wrapped in `__Protect__(true, ..., { mode: 'fast' })` with contract-validated navigation, URL hash syncing (`#home`, `#subscriptions`, `#submit-content`), safe error escaping, and automatic store synchronization.
-- **Web Components (`components/` & `pages/`)**
-  - `BaseComponent` (`components/base-component.js`) with automatic cleanup tracking (`trackCleanup`), `escapeHtml`, `sanitizeUrl`, and shadow-crossing `navigate()`.
-  - Accessible `Navigation` (`aria-current="page"`, semantic `<nav>`, `Escape` dismissal, reactive store sync), `ContactForm` (inline ProtectJS validation, WCAG AA contrast, `role="alert"`/`aria-live="polite"`), and `SubscriptionCard` (escaped interpolation, safe price rendering, reactive tier selection).
-  - Full pages preserved: `HomePage`, `SubscriptionsPage`, `SubmitContentPage`, plus static legal pages (`pages/privacy.html`, `pages/terms.html`, `pages/refund.html`, `pages/submit.html`) and all `media/` assets.
-
-## Routes
-
-| Route | Hash | Component |
-| :--- | :--- | :--- |
-| Home | `#home` | `<home-page>` |
-| Subscriptions | `#subscriptions` | `<subscriptions-page>` |
-| Submit Content | `#submit-content` | `<submit-content-page>` |
-
-## Accessibility & CSS
-
-- Skip-to-main-content link in `<musoci-app>` with focus transfer to `<main id="router-outlet">`.
-- Semantic landmarks (`<header>`, `<nav>`, `<main>`, `<footer role="contentinfo">`), `:focus-visible` outlines, and `aria-current="page"` tracking.
-- Full `@media (prefers-reduced-motion: reduce)` support across `styles.css` and animated Shadow DOM components.
-
-## Verification & Testing
-
-Requires Node.js 20+:
-
+## Commands
 ```bash
-node --check app.js
-node --check router.js
-node --test tests/architecture.test.mjs
-```
+# Assemble deployable ./dist from Foundation Core + MuSoci overlay
+npm run build
 
-To preview locally, serve the repository root with any static HTTP server (e.g., `npx serve .` or `python -m http.server 8080`).
+# Run overlay & asset verification tests
+npm test
+```
