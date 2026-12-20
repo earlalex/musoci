@@ -13,6 +13,8 @@ export class MusociMembershipTiers extends BaseComponent {
           text-align: left;
           border-bottom: 1px solid #fff;
           border-top: 1px solid #fff;
+          content-visibility: auto;
+          contain-intrinsic-size: 420px;
         }
         .content-wrapper {
           display: flex;
@@ -80,14 +82,13 @@ export class MusociMembershipTiers extends BaseComponent {
             }
         }
       </style>
-      <link rel="stylesheet" type="text/css" href="/styles.css">
       <section class="content-wrapper">
         <h2>Pick Your Power. Start Creating.</h2>
         <div class="tiers-visual">
-          <div class="tier-logo"><img src="/media/img/free-pass.png" alt="Discovery Pass Logo"></div>
-          <div class="tier-logo"><img src="/media/img/musoci-member.png" alt="MuSóci Member Logo"></div>
-          <div class="tier-logo"><img src="/media/img/playlister.png" alt="Playlister Logo"></div>
-          <div class="tier-logo"><img src="/media/img/creators-club.png" alt="VIP Creator Club Logo"></div>
+          <div class="tier-logo"><img src="./media/img/free-pass.webp" alt="Discovery Pass Logo" loading="lazy" decoding="async" width="220" height="220"></div>
+          <div class="tier-logo"><img src="./media/img/musoci-member.webp" alt="MuSóci Member Logo" loading="lazy" decoding="async" width="220" height="220"></div>
+          <div class="tier-logo"><img src="./media/img/playlister.webp" alt="Playlister Logo" loading="lazy" decoding="async" width="220" height="220"></div>
+          <div class="tier-logo"><img src="./media/img/creators-club.webp" alt="VIP Creator Club Logo" loading="lazy" decoding="async" width="220" height="220"></div>
         </div>
         <div class="cta-wrapper">
           <a href="https://musocitvnetwork.tvspublishingservice.com/sign-up.html?channelId=6ee8f081-d92c-4680-b12c-96d9884e6b06" class="cta-button">Choose Your Membership</a>
