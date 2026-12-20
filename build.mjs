@@ -53,6 +53,7 @@ const HEAD_INJECT_HTML = `
   <meta property="og:description" content="Discover, vote, stream, and support independent creators across music, movies, podcasts, audiobooks, and live broadcasts." />
   <meta property="og:image" content="./assets/posters/hero-vid.webp" />
   <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preload" as="image" href="./assets/images/logos/musoci-logo.png" fetchpriority="high" />
   <link rel="preload" as="image" href="./assets/posters/hero-vid.webp" fetchpriority="high" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
