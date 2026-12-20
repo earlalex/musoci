@@ -1,19 +1,11 @@
-# Dependencies
+# Generated from earlalex/foundation on `npm run build` (never commit core files to thin child repos)
+dist/
+functions/
+utils/
+shared/
 node_modules/
-
-# OS metadata
+.dev.vars
+.wrangler/
 .DS_Store
 Thumbs.db
-desktop.ini
-
-# Editor & IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-
-# Logs & temporary files
 *.log
-tmp/
-.env
-.env.*
