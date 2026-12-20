@@ -89,7 +89,7 @@ class SubscriptionCard extends BaseComponent {
 
   render() {
     const {
-      imageSrc = './media/img/free-pass.png',
+      imageSrc = './media/img/free-pass.webp',
       imageAlt = 'Subscription image',
       price = 'N/A',
       title = 'Subscription Plan',
@@ -98,7 +98,7 @@ class SubscriptionCard extends BaseComponent {
       tierId = '',
     } = this.props;
 
-    const safeImageSrc = this.sanitizeUrl(imageSrc, './media/img/free-pass.png');
+    const safeImageSrc = this.sanitizeUrl(imageSrc, './media/img/free-pass.webp');
     const safeImageAlt = this.escapeHtml(imageAlt);
     const safeTitle = this.escapeHtml(title);
     const safeText = this.escapeHtml(text);
@@ -247,7 +247,7 @@ class SubscriptionCard extends BaseComponent {
       </style>
       <article class="card">
         <div class="card_image">
-          <img src="${safeImageSrc}" alt="${safeImageAlt}" loading="lazy" />
+          <img src="${safeImageSrc}" alt="${safeImageAlt}" loading="lazy" decoding="async" />
           ${safeNote ? `<span class="note">${safeNote}</span>` : ''}
           <span class="card_price">${safePriceHtml}</span>
         </div>

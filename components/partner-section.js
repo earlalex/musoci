@@ -55,7 +55,7 @@ export class PartnerSection extends BaseComponent {
         }
         .logo-wau {
           background-color: #ffffff;
-          background-image: url('./media/img/logos/logo-wau.png');
+          background-image: url('./media/img/logos/logo-wau.webp');
         }
         .logo-earlalex {
           background-image: url('./media/img/logos/earl-alex-logo.png');

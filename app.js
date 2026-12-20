@@ -3,8 +3,6 @@ import { Header } from './components/header.js';
 import { Footer } from './components/footer.js';
 import { Router } from './router.js';
 import { HomePage } from './pages/home-page.js';
-import { SubscriptionsPage } from './pages/subscriptions-page.js';
-import { SubmitContentPage } from './pages/submit-content-page.js';
 import { appState, appStore } from './src/store.js';
 import { defineCustomElement } from './src/utils.js';
 
@@ -15,13 +13,16 @@ export class MusociApp extends BaseComponent {
     defineCustomElement('musoci-header', Header);
     defineCustomElement('musoci-footer', Footer);
     defineCustomElement('home-page', HomePage);
-    defineCustomElement('subscriptions-page', SubscriptionsPage);
-    defineCustomElement('submit-content-page', SubmitContentPage);
 
+    // Non-home routes are lazy-loaded on demand to keep initial JS payload minimal
     this.routes = {
       home: HomePage,
-      subscriptions: SubscriptionsPage,
-      'submit-content': SubmitContentPage,
+      subscriptions: {
+        lazy: () => import('./pages/subscriptions-page.js').then((m) => m.SubscriptionsPage),
+      },
+      'submit-content': {
+        lazy: () => import('./pages/submit-content-page.js').then((m) => m.SubmitContentPage),
+      },
     };
     this.router = null;
   }

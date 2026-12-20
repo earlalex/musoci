@@ -192,6 +192,100 @@ test('escapeHtml and sanitizeUrl block XSS and unsafe protocols', () => {
   assert.equal(sanitizeUrl('javascript:alert(1)', '#'), '#');
   assert.equal(sanitizeUrl('data:text/html,<h1>x</h1>', '#'), '#');
   assert.equal(sanitizeUrl('//evil.example/payload.js', '#'), '#');
-  assert.equal(sanitizeUrl('./media/img/free-pass.png'), './media/img/free-pass.png');
+  assert.equal(sanitizeUrl('./media/img/free-pass.webp'), './media/img/free-pass.webp');
   assert.equal(sanitizeUrl('https://musoci.tv/'), 'https://musoci.tv/');
+});
+
+test('Router supports lazy route loaders with race-condition safety', async () => {
+  const state = createAppStore();
+  const mounted = [];
+  const mockOutlet = {
+    innerHTML: '',
+    appendChild(node) {
+      mounted.push(node);
+    },
+  };
+
+  class LazySubscriptionsPage {
+    constructor(params) {
+      this.params = params;
+    }
+  }
+
+  let loaderCalls = 0;
+  const router = new Router(
+    {
+      home: class HomeMock {},
+      subscriptions: {
+        lazy: async () => {
+          loaderCalls++;
+          return LazySubscriptionsPage;
+        },
+      },
+    },
+    mockOutlet,
+    { store: state.store, syncHash: false }
+  );
+
+  assert.equal(router.navigateTo('subscriptions', { from: 'hero' }), true);
+  await new Promise((r) => setTimeout(r, 20));
+  assert.equal(router.getActiveRoute(), 'subscriptions');
+  assert.equal(loaderCalls, 1);
+  assert.ok(mounted[0] instanceof LazySubscriptionsPage);
+
+  // Subsequent visit reuses cached module without re-invoking loader
+  router.navigateTo('home');
+  router.navigateTo('subscriptions');
+  assert.equal(loaderCalls, 1);
+
+  state.dispose();
+});
+
+test('Foundation child-site manifest validates and every referenced media file exists & fits Cloudflare 25MB limit', async () => {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  const {
+    MUSOCI_FOUNDATION_MANIFEST,
+    validateFoundationManifest,
+    buildFoundationShopCatalog,
+  } = await import('../site/foundation-manifest.js');
+
+  const check = validateFoundationManifest(MUSOCI_FOUNDATION_MANIFEST);
+  assert.equal(check.ok, true, `Manifest validation issues: ${JSON.stringify(check.issues)}`);
+  assert.equal(buildFoundationShopCatalog().length, 7);
+
+  const root = path.resolve(new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
+  const mediaRoot = path.join(root, 'media');
+  const MAX_CF_BYTES = 25 * 1024 * 1024;
+
+  // Every media file on disk must be well under Cloudflare Pages' 25MB single-file cap
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else {
+        const size = fs.statSync(full).size;
+        assert.ok(size < MAX_CF_BYTES, `Media file exceeds 25MB Cloudflare limit: ${full} (${size} bytes)`);
+      }
+    }
+  };
+  walk(mediaRoot);
+
+  // Every ./media/... path referenced in components, pages, site, index.html, and styles.css must exist
+  const filesToScan = [
+    path.join(root, 'index.html'),
+    path.join(root, 'styles.css'),
+    path.join(root, 'site', 'foundation-manifest.js'),
+    ...fs.readdirSync(path.join(root, 'components')).map((f) => path.join(root, 'components', f)),
+    ...fs.readdirSync(path.join(root, 'pages')).filter((f) => f.endsWith('.js')).map((f) => path.join(root, 'pages', f)),
+  ];
+  const mediaRefRegex = /\.\/media\/[A-Za-z0-9._\/-]+/g;
+  for (const file of filesToScan) {
+    const content = fs.readFileSync(file, 'utf8');
+    const matches = content.match(mediaRefRegex) || [];
+    for (const ref of matches) {
+      const resolved = path.join(root, ref.replace(/^\.\//, ''));
+      assert.ok(fs.existsSync(resolved), `Missing referenced media file ${ref} in ${path.basename(file)}`);
+    }
+  }
 });

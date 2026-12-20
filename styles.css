@@ -279,26 +279,26 @@ section > h2,
   padding: 8rem 5%;
   position: relative;
   background: rgba(255, 255, 255, 0.05);
-  background-image: url("./media/img/story-section.jpg");
+  background-image: url("./media/img/story-section.webp");
   background-size: cover;
 }
 
 .opportunity-icon.content {
-  background-image: url("./media/img/contentdistro.jpg");
+  background-image: url("./media/img/contentdistro.webp");
   background-size: cover;
   width: 100%;
   min-height: 100px;
 }
 
 .opportunity-icon.fan {
-  background-image: url("./media/img/fanengagement.jpg");
+  background-image: url("./media/img/fanengagement.webp");
   background-size: cover;
   width: 100%;
   min-height: 100px;
 }
 
 .opportunity-icon.monetize {
-  background-image: url("./media/img/monetizing.jpg");
+  background-image: url("./media/img/monetization.webp");
   background-size: cover;
   width: 100%;
   min-height: 100px;
@@ -326,7 +326,7 @@ section > h2,
   text-align: center;
   padding: 8rem 5%;
   min-height: 600px;
-  background-image: url("./media/img/cta-section.jpg");
+  background-image: url("./media/img/cta-section.webp");
   background-size: cover;
 }
 
@@ -443,7 +443,7 @@ section > h2,
 
 .logo-wau {
   background-color: #ffffff;
-  background-image: url("./media/img/logos/logo-wau.png");
+  background-image: url("./media/img/logos/logo-wau.webp");
 }
 
 .logo-earlalex {

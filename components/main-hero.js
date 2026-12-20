@@ -11,22 +11,25 @@ export class MainHero extends BaseComponent {
       <style>
         :host {
           display: block;
+          contain: layout paint style;
         }
         .hero {
           height: 100vh;
+          min-height: 540px;
           display: flex;
           align-items: center;
           justify-content: center;
           position: relative;
           overflow: hidden;
+          background: #05070c url('./media/posters/hero-vid.webp') center / cover no-repeat;
         }
         .hero video {
-          min-width: 100%;
-          min-height: 100%;
           position: absolute;
-          top: 50%;
-          left: 50%;
-          transform: translateX(-50%) translateY(-50%);
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          pointer-events: none;
         }
         .hero-content {
           display: flex;
@@ -36,43 +39,48 @@ export class MainHero extends BaseComponent {
           align-items: center;
           text-align: center;
           justify-content: center;
-          z-index: 1;
-          background-color: rgba(0, 0, 0, 0.7);
+          position: relative;
+          z-index: 2;
+          background-color: rgba(0, 0, 0, 0.68);
           padding: 0 1.25rem;
+          box-sizing: border-box;
         }
         .brand-logo {
           display: flex;
           align-items: center;
           justify-content: center;
           text-decoration: none;
-          height: 300px;
+          height: 260px;
           color: #ffffff;
         }
         .logo-image {
           height: 100%;
-          width: 300px;
+          width: 260px;
           object-fit: contain;
         }
         h1 {
           font-family: "Poppins", sans-serif;
-          font-size: 3.5rem;
+          font-size: clamp(2.1rem, 5vw, 3.5rem);
           margin-bottom: 1rem;
           margin-top: 0;
           color: #ffffff;
         }
         .slogan {
           font-family: "Montserrat", sans-serif;
-          font-size: 1.5rem;
+          font-size: clamp(1.05rem, 2.2vw, 1.5rem);
           margin-bottom: 2rem;
           color: #ffffff;
+          max-width: 720px;
         }
+        /* Viewport-bounded GPU layer (replaces previous 2000% x 2000% layer bomb) */
         .gradient-overlay {
           position: absolute;
-          width: 2000%;
-          height: 2000%;
+          inset: -12%;
+          z-index: 1;
           background: var(--gradient, linear-gradient(135deg, #2082c5 0%, #a12b91 100%));
           opacity: 0.2;
           pointer-events: none;
+          will-change: transform;
         }
         .cta-button {
           display: inline-block;
@@ -85,7 +93,7 @@ export class MainHero extends BaseComponent {
           color: #ffffff;
           text-decoration: none;
           cursor: pointer;
-          transition: transform 0.3s ease;
+          transition: transform 0.25s ease;
         }
         .cta-button:hover {
           transform: scale(1.05);
@@ -96,17 +104,11 @@ export class MainHero extends BaseComponent {
           outline-offset: 4px;
         }
         .pulse {
-          animation: pulse 2s infinite;
+          animation: pulse 2.4s ease-in-out infinite;
         }
         @keyframes pulse {
-          0% { transform: scale(1); }
-          50% { transform: scale(1.05); }
-          100% { transform: scale(1); }
-        }
-        @media (max-width: 768px) {
-          h1 {
-            font-size: 2.5rem;
-          }
+          0%, 100% { transform: scale(1); }
+          50% { transform: scale(1.04); }
         }
         @media (prefers-reduced-motion: reduce) {
           .pulse {
@@ -115,14 +117,33 @@ export class MainHero extends BaseComponent {
           .cta-button {
             transition: none;
           }
+          .gradient-overlay {
+            will-change: auto;
+          }
         }
       </style>
       <section class="hero" id="home">
-        <video autoplay preload="metadata" loop muted playsinline src="./media/vid/hero-vid.mp4" aria-hidden="true"></video>
+        <video
+          poster="./media/posters/hero-vid.webp"
+          preload="metadata"
+          loop
+          muted
+          playsinline
+          aria-hidden="true"
+        ></video>
+        <div class="gradient-overlay" aria-hidden="true"></div>
         <div class="hero-content">
           <div>
             <a class="brand-logo" href="#home" data-navigate-to="home" aria-label="MuSoci Home">
-              <img class="logo-image" src="./media/img/logos/musoci-logo.png" alt="MuSoci Logo" />
+              <img
+                class="logo-image"
+                src="./media/img/logos/musoci-logo.png"
+                alt="MuSoci Logo"
+                width="260"
+                height="260"
+                decoding="async"
+                fetchpriority="high"
+              />
             </a>
           </div>
           <h1>Where Creators and Audiences Connect</h1>
@@ -136,7 +157,6 @@ export class MainHero extends BaseComponent {
             Download &amp; Stream
           </a>
         </div>
-        <div class="gradient-overlay" aria-hidden="true"></div>
       </section>
     `;
   }
@@ -154,16 +174,67 @@ export class MainHero extends BaseComponent {
       this.trackCleanup(() => brandLink.removeEventListener('click', onLogoClick));
     }
 
-    if (!prefersReducedMotion()) {
-      const onScroll = () => {
-        const overlay = this.shadowRoot.querySelector('.gradient-overlay');
-        if (overlay) {
-          const scrolled = window.scrollY || window.pageYOffset || 0;
-          overlay.style.transform = `rotate(${scrolled * 0.2}deg) scale(${1 + scrolled * 0.0005})`;
+    const reducedMotion = prefersReducedMotion();
+    const heroEl = this.shadowRoot.querySelector('.hero');
+    const videoEl = this.shadowRoot.querySelector('video');
+    const overlay = this.shadowRoot.querySelector('.gradient-overlay');
+
+    let isVisible = true;
+    let videoLoaded = false;
+
+    const syncVideoPlayback = () => {
+      if (!videoEl || reducedMotion) return;
+      const shouldPlay = isVisible && !document.hidden;
+      if (shouldPlay) {
+        if (!videoLoaded) {
+          videoEl.src = './media/vid/hero-vid.mp4';
+          videoLoaded = true;
         }
+        videoEl.play?.().catch(() => {});
+      } else if (!videoEl.paused) {
+        videoEl.pause();
+      }
+    };
+
+    if (heroEl && typeof IntersectionObserver !== 'undefined') {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          isVisible = Boolean(entries[0]?.isIntersecting);
+          syncVideoPlayback();
+        },
+        { threshold: 0.05 }
+      );
+      observer.observe(heroEl);
+      this.trackCleanup(() => observer.disconnect());
+    }
+
+    const onVisibilityChange = () => syncVideoPlayback();
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    this.trackCleanup(() => document.removeEventListener('visibilitychange', onVisibilityChange));
+
+    // Defer video stream start until after first paint so poster renders immediately
+    const startVideoTimer = setTimeout(syncVideoPlayback, 0);
+    this.trackCleanup(() => clearTimeout(startVideoTimer));
+
+    if (!reducedMotion && overlay) {
+      let rafId = null;
+      const updateParallax = () => {
+        rafId = null;
+        if (!isVisible) return;
+        const scrolled = Math.min(window.scrollY || 0, 1200);
+        const angle = (scrolled * 0.04).toFixed(2);
+        const scale = (1 + scrolled * 0.00012).toFixed(4);
+        overlay.style.transform = `translate3d(0, 0, 0) rotate(${angle}deg) scale(${scale})`;
+      };
+      const onScroll = () => {
+        if (!isVisible || rafId !== null) return;
+        rafId = window.requestAnimationFrame(updateParallax);
       };
       window.addEventListener('scroll', onScroll, { passive: true });
-      this.trackCleanup(() => window.removeEventListener('scroll', onScroll));
+      this.trackCleanup(() => {
+        window.removeEventListener('scroll', onScroll);
+        if (rafId !== null) window.cancelAnimationFrame(rafId);
+      });
     }
   }
 }

@@ -90,7 +90,7 @@ class SubscriptionsPage extends BaseComponent {
           border-top: 2px solid var(--deep-blue, #2082c5);
         }
         .addon-section {
-          background-image: url('./media/img/fandelirius.jpg');
+          background-image: url('./media/img/fandelirius.webp');
           background-size: cover;
           background-position: center;
           padding: 2rem 1rem;
@@ -120,7 +120,7 @@ class SubscriptionsPage extends BaseComponent {
               <subscription-card
                 tier-id="free-discovery"
                 category="viewer"
-                imagesrc="./media/img/free-pass.png"
+                imagesrc="./media/img/free-pass.webp"
                 imagealt="MuSocÍ Free Discovery Pass"
                 price="Free"
                 title="MuSocÍ Free Discovery Pass"
@@ -131,7 +131,7 @@ class SubscriptionsPage extends BaseComponent {
               <subscription-card
                 tier-id="musoci-member"
                 category="viewer"
-                imagesrc="./media/img/musoci-member.png"
+                imagesrc="./media/img/musoci-member.webp"
                 imagealt="MuSocÍ Member"
                 price="$2.99 mo"
                 title="MuSocÍ Member"
@@ -142,7 +142,7 @@ class SubscriptionsPage extends BaseComponent {
               <subscription-card
                 tier-id="eros-ladder"
                 category="viewer"
-                imagesrc="./media/img/eros-ladder.png"
+                imagesrc="./media/img/eros-ladder.webp"
                 imagealt="Eros Ladder"
                 price="$3.99 mo"
                 title="Eros Ladder"
@@ -156,7 +156,7 @@ class SubscriptionsPage extends BaseComponent {
               <subscription-card
                 tier-id="playlister"
                 category="creator"
-                imagesrc="./media/img/playlister.png"
+                imagesrc="./media/img/playlister.webp"
                 imagealt="Playlister"
                 price="$29.99yr"
                 title="Playlister"
@@ -167,7 +167,7 @@ class SubscriptionsPage extends BaseComponent {
               <subscription-card
                 tier-id="creators-club"
                 category="creator"
-                imagesrc="./media/img/creators-club.png"
+                imagesrc="./media/img/creators-club.webp"
                 imagealt="MuSocÍ Creator's Club"
                 price="$49.99 mo"
                 title="MuSocÍ Creator's Club"
@@ -178,7 +178,7 @@ class SubscriptionsPage extends BaseComponent {
               <subscription-card
                 tier-id="eros-ladder-vip"
                 category="creator"
-                imagesrc="./media/img/eros-ladder-vip.png"
+                imagesrc="./media/img/eros-ladder-vip.webp"
                 imagealt="Eros Ladder VIP Creator Membership"
                 price="$9.99mo"
                 title="Eros Ladder VIP Creator Membership"

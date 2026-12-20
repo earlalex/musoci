@@ -19,12 +19,14 @@ export class StorySection extends BaseComponent {
           padding: 8rem 5%;
           position: relative;
           background: rgba(255, 255, 255, 0.05);
-          background-image: url('./media/img/story-section.jpg');
+          background-image: url('./media/img/story-section.webp');
           background-size: cover;
           background-position: center;
           background-repeat: no-repeat;
-          background-attachment: fixed;
+          background-attachment: scroll;
           min-height: 100vh;
+          content-visibility: auto;
+          contain-intrinsic-size: 760px;
         }
         .content-grid {
           display: grid;
@@ -33,11 +35,10 @@ export class StorySection extends BaseComponent {
           margin: 0 auto;
         }
         .text-block {
-          background: rgba(0, 0, 0, 0.78);
+          background: rgba(0, 0, 0, 0.84);
           padding: 2.5rem;
           border-radius: 20px;
-          backdrop-filter: blur(8px);
-          transform: translateZ(0);
+          border: 1px solid rgba(255, 255, 255, 0.12);
         }
         h2 {
           font-family: "Poppins", sans-serif;

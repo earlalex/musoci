@@ -4,28 +4,39 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="MuSoci — Fan-powered streaming and creator-fueled culture across music, films, podcasts, audiobooks, and live experiences." />
+  <meta name="theme-color" content="#000000" />
   <title>MuSoci | Where Creators and Audiences Connect</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" as="image" href="./media/posters/hero-vid.webp" fetchpriority="high" />
+  <link rel="preload" as="image" href="./media/img/logos/musoci-logo.png" fetchpriority="high" />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Poppins:wght@600&family=Open+Sans:wght@300;400;600&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/png" href="./media/img/logos/musoci-logo.png" />
-  <link rel="preload" href="styles.css" as="style" />
   <link rel="stylesheet" href="styles.css" />
-  <!-- Google Tag Manager -->
-  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-  })(window,document,'script','dataLayer','GTM-MNMH65TQ');</script>
-  <!-- End Google Tag Manager -->
 </head>
 <body>
-  <!-- Google Tag Manager (noscript) -->
   <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MNMH65TQ"
   height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>
-  <!-- End Google Tag Manager (noscript) -->
   <musoci-app></musoci-app>
   <script type="module" src="app.js"></script>
   <script src="script.js" defer></script>
+  <!-- Deferred Google Tag Manager so analytics never block First Contentful Paint -->
+  <script>
+    window.addEventListener('load', function () {
+      var loadGtm = function () {
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+        var j = document.createElement('script');
+        j.async = true;
+        j.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-MNMH65TQ';
+        document.head.appendChild(j);
+      };
+      if ('requestIdleCallback' in window) {
+        window.requestIdleCallback(loadGtm, { timeout: 3000 });
+      } else {
+        setTimeout(loadGtm, 1500);
+      }
+    });
+  </script>
 </body>
 </html>

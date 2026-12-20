@@ -1,10 +1,11 @@
 import { BaseComponent } from './base-component.js';
+import { prefersReducedMotion } from '../src/utils.js';
 
 const VALID_VIDEO_POSITIONS = new Set(['top-100']);
 
 export class ShowcaseCard extends BaseComponent {
   static get observedAttributes() {
-    return ['title', 'description', 'video-src', 'category', 'video-position'];
+    return ['title', 'description', 'video-src', 'poster-src', 'category', 'video-position'];
   }
 
   constructor() {
@@ -12,17 +13,69 @@ export class ShowcaseCard extends BaseComponent {
     this._title = '';
     this._description = '';
     this._videoSrc = '';
+    this._posterSrc = '';
     this._category = '';
     this._videoPosition = '';
+    this._videoAttached = false;
   }
 
   attributeChangedCallback(name, oldValue, newValue) {
     if (oldValue !== newValue) {
       this[`_${name.replace(/-([a-z])/g, (g) => g[1].toUpperCase())}`] = newValue ?? '';
       if (this.isConnected) {
+        this._videoAttached = false;
         this.render();
+        this.setupLazyPlayback();
       }
     }
+  }
+
+  connectedCallback() {
+    super.connectedCallback();
+    this.setupLazyPlayback();
+  }
+
+  setupLazyPlayback() {
+    this.runCleanups();
+    if (prefersReducedMotion()) return;
+
+    const video = this.shadowRoot.querySelector('video');
+    const safeVideoSrc = this.sanitizeUrl(this._videoSrc, '');
+    if (!video || !safeVideoSrc) return;
+
+    let inViewport = false;
+
+    const syncPlayback = () => {
+      const shouldPlay = inViewport && !document.hidden;
+      if (shouldPlay) {
+        if (!this._videoAttached) {
+          video.src = safeVideoSrc;
+          this._videoAttached = true;
+        }
+        video.play?.().catch(() => {});
+      } else if (!video.paused) {
+        video.pause();
+      }
+    };
+
+    if (typeof IntersectionObserver !== 'undefined') {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          inViewport = Boolean(entries[0]?.isIntersecting);
+          syncPlayback();
+        },
+        { rootMargin: '120px 0px', threshold: 0.05 }
+      );
+      observer.observe(this);
+      this.trackCleanup(() => observer.disconnect());
+    }
+
+    const onVisibility = () => syncPlayback();
+    document.addEventListener('visibilitychange', onVisibility);
+    this.trackCleanup(() => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      if (!video.paused) video.pause();
+    });
   }
 
   render() {
@@ -30,7 +83,7 @@ export class ShowcaseCard extends BaseComponent {
       ? `video-pos-${this._videoPosition}`
       : '';
     const safeCategory = this.escapeHtml(this._category);
-    const safeVideoSrc = this.sanitizeUrl(this._videoSrc, '');
+    const safePosterSrc = this.sanitizeUrl(this._posterSrc, '');
     const safeTitle = this.escapeHtml(this._title);
     const safeDescription = this.escapeHtml(this._description);
 
@@ -38,6 +91,7 @@ export class ShowcaseCard extends BaseComponent {
       <style>
         :host {
           display: block;
+          contain: layout paint style;
         }
         .content-card {
           background: rgba(255, 255, 255, 0.1);
@@ -46,15 +100,14 @@ export class ShowcaseCard extends BaseComponent {
           min-height: 350px;
           margin: 1rem;
           border-radius: 12px;
-          transition: transform 0.3s ease, background-color 0.3s ease;
+          transition: transform 0.25s ease, background-color 0.25s ease;
         }
         .content-card:hover {
-          transform: translateY(-10px);
+          transform: translateY(-6px);
           background: rgba(255, 255, 255, 0.15);
         }
         .thumbnail {
-          background-position: center;
-          background-size: cover;
+          background: #0d1117;
           width: 100%;
           height: 200px;
           border-radius: 8px;
@@ -63,16 +116,13 @@ export class ShowcaseCard extends BaseComponent {
           overflow: hidden;
         }
         .thumbnail video {
-          min-width: 100%;
-          min-height: 100%;
           width: 100%;
-          position: absolute;
-          top: 50%;
-          left: 50%;
-          transform: translateX(-50%) translateY(-50%);
+          height: 100%;
+          object-fit: cover;
+          display: block;
         }
         .video-pos-top-100 .thumbnail video {
-          top: 100%;
+          object-position: center bottom;
         }
         h3 {
           font-size: 1.5rem;
@@ -92,7 +142,14 @@ export class ShowcaseCard extends BaseComponent {
       </style>
       <article class="content-card ${safePosition}" data-category="${safeCategory}">
         <div class="thumbnail">
-          <video autoplay loop muted playsinline preload="metadata" src="${safeVideoSrc}" aria-hidden="true"></video>
+          <video
+            ${safePosterSrc ? `poster="${safePosterSrc}"` : ''}
+            preload="none"
+            loop
+            muted
+            playsinline
+            aria-hidden="true"
+          ></video>
         </div>
         <h3>${safeTitle}</h3>
         <p>${safeDescription}</p>

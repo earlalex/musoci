@@ -13,6 +13,8 @@ export class MusociWhatIsDifferent extends BaseComponent {
           text-align: left;
           border-bottom: 1px solid #fff;
           border-top: 1px solid #fff;
+          content-visibility: auto;
+          contain-intrinsic-size: 460px;
         }
         /* Adopting global dark theme. Remove background-color if :host should be transparent to page bg */
         .content-wrapper {
@@ -58,16 +60,16 @@ export class MusociWhatIsDifferent extends BaseComponent {
           }
         }
       </style>
-      <link rel="stylesheet" type="text/css" href="/styles.css">
       <section class="content-wrapper">
         <h2>The Streaming Revolution Starts With You</h2>
         <p>MuSóci is the next-generation streaming platform built for independent creators—and powered by the fans who believe in them. We blend bold content with real interaction, offering more than just streaming: we deliver connection.</p>
-        <p>With exclusive content & fan-voted channels like FanDelirious, MuSóci brings raw creativity and audience energy together in one immersive space.</p>
+        <p>With exclusive content &amp; fan-voted channels like FanDelirious, MuSóci brings raw creativity and audience energy together in one immersive space.</p>
         <p>This isn’t just another platform.</p>
         <p>It’s a launchpad for indie voices—where visionary storytellers can finally turn followers into revenue and fans into collaborators.</p>
         <p><strong>Discover. Vote. Stream. Support.</strong></p>
-        <p><strong>Only on MuSóci.</strong></p>        <div class="logo-wrapper">
-          <img src="/media/img/logos/musoci-logo.png" alt="Logo Image">
+        <p><strong>Only on MuSóci.</strong></p>
+        <div class="logo-wrapper">
+          <img src="./media/img/logos/musoci-logo.png" alt="MuSoci Logo" loading="lazy" decoding="async" width="200" height="200">
         </div>
       </section>
     `;
